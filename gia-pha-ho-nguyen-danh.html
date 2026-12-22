@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Gia phả họ Nguyễn Danh</title>
+<style>
+:root{color-scheme:light;--ink:#2b1a14;--son:#8c1f18;--giay:#fbf8f1;--day:#b9a58c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--giay);color:var(--ink);font:18px/1.4 system-ui,"Segoe UI",Roboto,sans-serif}
+header{background:var(--son);color:#fff6dc;padding:calc(10px + env(safe-area-inset-top)) 12px 10px}
+h1{font:700 1.45rem/1.25 "Times New Roman",serif;margin:0}
+header p{margin:2px 0 0;font-size:.85rem}
+nav{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--day);padding:8px;display:flex;flex-wrap:wrap;gap:6px}
+button,select,input{font:inherit;min-height:44px;border:1px solid var(--day);border-radius:8px;background:#fff;color:var(--ink);padding:4px 10px}
+input{flex:1 1 100%}
+#found{flex:1 1 100%;max-height:45vh;overflow:auto}
+#found button{display:block;width:100%;text-align:left;margin-bottom:4px}
+#legend{display:flex;flex-wrap:wrap;gap:6px;padding:8px;font-size:.85rem}
+#legend span{padding:2px 10px;border-radius:6px;border:2px solid var(--c);background:var(--bg)}
+.g0{--c:#7a1712;--bg:#f6c9c3}.g1{--c:#b35400;--bg:#ffdcb3}.g2{--c:#8a7000;--bg:#fff09a}.g3{--c:#2f7d32;--bg:#cdeec6}.g4{--c:#00737a;--bg:#bfeaec}.g5{--c:#2456a6;--bg:#cfe0fb}.g6{--c:#6b3aa0;--bg:#e6d6f7}.in{--c:#8a8a8a;--bg:#ececec}
+main{overflow:auto;padding:12px 8px calc(80px + env(safe-area-inset-bottom))}
+#tree,#tree ul{list-style:none;margin:0;padding:0}
+.row{display:flex;align-items:flex-start;gap:4px}
+.card{display:block;text-align:left;background:var(--bg);border:2px solid var(--c);border-left-width:7px;padding:6px 9px;min-width:0}
+.card b{display:block}
+.card i{display:block;font-style:normal;font-size:.85rem;background:#ececec;border:1px solid #999;border-radius:5px;padding:1px 6px;margin-top:4px}
+.tog{min-width:44px;flex:none;font-weight:700;padding:0}
+.shut>ul{display:none}
+.hit>.row .card{outline:4px solid #e00000;outline-offset:2px}
+/* Dạng dọc: hợp điện thoại */
+.doc ul{margin-left:13px!important}
+.doc li li{position:relative;padding:8px 0 0 13px;border-left:2px solid var(--day)}
+.doc li li:last-child{border-color:transparent}
+.doc li li::before{content:"";position:absolute;left:-2px;top:0;width:13px;height:31px;border-left:2px solid var(--day);border-bottom:2px solid var(--day)}
+/* Dạng sơ đồ: từ trên xuống */
+.sodo{width:max-content;min-width:100%}
+.sodo li{display:flex;flex-direction:column;align-items:center;position:relative;padding:18px 6px 0}
+.sodo ul{display:flex!important;justify-content:center;position:relative;margin-top:18px!important}
+.sodo li.shut>ul{display:none!important}
+.sodo ul::before{content:"";position:absolute;top:-18px;left:50%;height:18px;border-left:2px solid var(--day)}
+.sodo li li::before,.sodo li li::after{content:"";position:absolute;top:0;width:50%;height:18px;border-top:2px solid var(--day)}
+.sodo li li::before{right:50%}
+.sodo li li::after{left:50%;border-left:2px solid var(--day)}
+.sodo li li:first-child::before,.sodo li li:last-child::after{border-top:0}
+.sodo .row{flex-direction:column;align-items:center}
+.sodo .card{width:175px}
+dialog{border:0;border-top:5px solid var(--son);border-radius:14px 14px 0 0;width:100%;max-width:560px;max-height:80vh;margin:auto auto 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+dialog::backdrop{background:#0007}
+dialog h2{margin:0 0 6px;font-size:1.3rem}
+dialog h3{margin:14px 0 4px;font-size:1rem;color:var(--son)}
+dialog p{margin:2px 0}
+@media print{nav,.tog{display:none}}
+</style>
+</head>
+<body>
+<header><h1>Gia phả họ Nguyễn Danh</h1><p>Nhánh I, Chi II, họ Đại Tôn. Bảo Thành, năm 2026</p></header>
+<nav>
+<input id="q" type="search" placeholder="Tìm theo họ tên">
+<div id="found"></div>
+<select id="lv" aria-label="Hiện đến đời"></select>
+<button id="all">Mở tất cả</button>
+<button id="mode"></button>
+<button id="minus" aria-label="Thu nhỏ">A−</button>
+<button id="plus" aria-label="Phóng to">A+</button>
+</nav>
+<div id="legend"></div>
+<main><ul id="tree"></ul></main>
+<dialog id="dlg"><div id="info"></div><p><button onclick="dlg.close()">Đóng</button></p></dialog>
+<script>
+/* DỮ LIỆU. Mỗi dòng một người, số dấu chấm đầu dòng = đời.
+   Họ tên|ngày sinh|ngày mất|ghi chú|vợ/chồng;vợ/chồng
+   Mỗi vợ/chồng: tên~quê quán~con ông/bà~ngày sinh~ngày mất */
+const DATA=`Ông Cao Tổ|||Có 2 người con trai
+.Nguyễn Danh Thứ||24.8||Hoàng Thị Chiến~làng Tràng Sơn, Sơn Thành, Yên Thành, Nghệ An~~~24.4
+..Nguyễn Danh Khởi||20.10.1963||Phan Thị Điều~làng Đồng Chùa, Khánh Thành, Yên Thành, Nghệ An~~~20.10.1963
+...Nguyễn Danh Khơi||6.1.1910|Mất chưa lập gia đình
+...Nguyễn Danh Thao||24.9.1993||Lê Thị Mỹ~xóm Chùa, Diễn Vạn, Diễn Châu, Nghệ An~ông Lê Văn Viện~1912~15.2.1989
+....Nguyễn Danh Minh|6.10.1948|||Lê Thị Bá~xóm Đông Mỹ, Bảo Thành, Yên Thành, Nghệ An~ông Lê Đình Định~8.3.1954
+.....Nguyễn Thị Bình|20.5.1973|||Nguyễn Đình Nhâm~xóm 2, Bảo Thành, Yên Thành, Nghệ An~ông Nguyễn Đình Sâm~9.1972
+.....Nguyễn Danh Phú|9.1974|||Lê Thị Hoa~xóm Quánh, Bảo Thành, Yên Thành, Nghệ An~ông Lê Văn Tâm~1978
+......Nguyễn Thị Phương|11.1997||Chưa lập gia đình
+......Nguyễn Danh Trường|7.2004|||Nguyễn Thị Diệm~Thôn Quảng Chánh, xã Kiến Đức, tỉnh Lâm Đồng~ông Nguyễn Văn Vinh~2007
+......Nguyễn Danh Thái|2.2013||Chưa lập gia đình
+.....Nguyễn Thị Khánh|1.1977|||Nguyễn Trí Châu~làng Đồng Mỹ, Bảo Thành, Yên Thành, Nghệ An~ông Nguyễn Trí Phẩm~1978
+.....Nguyễn Danh Hòa|1979|13.5.1984|Mất chưa có gia đình
+.....Nguyễn Danh Thuận|10.1981|25.11.2007||Nguyễn Thị Hương~xã Gia Hưng, Gia Viễn, Ninh Bình~ông Nguyễn Văn Chúc~20.10.1985
+......Nguyễn Anh Tuấn|17.11.2006
+.....Nguyễn Thị Long|1988|||Đặng Trọng Hải~làng Năm Thôn, Công Thành, Yên Thành, Nghệ An~ông Đặng Trọng Thưởng~1983
+.....Nguyễn Danh Lanh|12.1989|||Lê Thị An~~bà Lưu Thị Nguyệt;Nguyễn Thị Hòa~xóm 14, Mỹ Thành, Yên Thành, Nghệ An~ông Nguyễn Vịnh Giang~1995
+....Nguyễn Danh Tài|1952|||Phan Thị Mai~xóm 4, Bảo Thành, Yên Thành, Nghệ An~ông Phan Văn Thái
+.....Nguyễn Danh Kiên|12.1976|||Vũ Thị Lợi~xóm 4, Bảo Thành, Yên Thành, Nghệ An~ông Vũ Văn Minh~1979
+......Nguyễn Thị Lộc|29.10.1999
+......Nguyễn Danh Việt|2006
+......Nguyễn Danh Tâm|2018
+.....Nguyễn Danh Cường|8.1979|||Nguyễn Thị Hoa~xã Diễn Kim, Diễn Châu, Nghệ An~ông Nguyễn Văn Liệu~14.2.1981
+......Nguyễn Thị Hồng|11.2003
+......Nguyễn Danh Quân|19.12.2004
+......Nguyễn Danh Nhật Tiến|12.2012
+......Nguyễn Thị Khả Hân|2014
+.....Nguyễn Danh Quyết|1982|||Cung Thị Giang~xã Đức Thành, Yên Thành, Nghệ An~ông Cung Văn Nhung~1983
+......Nguyễn Danh Trí|2.10.2004
+......Nguyễn Danh Tuệ|12.3.2012
+......Nguyễn Trí Tuệ Nhi|2019
+.....Nguyễn Danh Chiến|1988|Mất|Mất chưa có gia đình
+.....Nguyễn Thị Thắm|1993|||Thái Hựu Chiến~Sơn Thành, Yên Thành, Nghệ An
+....Nguyễn Thị Tâm||||Phan Văn Trung~xóm 4, Bảo Thành, Yên Thành, Nghệ An~ông Phan Văn Xuân
+....Nguyễn Thị Lý|1957|||Phan Văn Oanh~xóm 2, Bảo Thành, Yên Thành, Nghệ An~ông Phan Văn Trường
+....Nguyễn Danh Năm||Mất sớm (11.6)|Mất chưa có gia đình
+....Nguyễn Danh Xuân|1961|||Lê Thị Hà~xóm Quỳnh Khôi, Khánh Thành, Yên Thành, Nghệ An~ông Lê
+.....Nguyễn Thị Nhàn|1982|||Trần Văn Nhiên~~ông Trần Văn Hóa
+.....Nguyễn Danh Thịnh|14.7.1984|||Nguyễn Thị Lan~xã Thượng Hòa, Nho Quan, Ninh Bình~ông Nguyễn Văn Kiên~1987;Nguyễn Thị Thụ~tỉnh Thái Nguyên~~1991
+......Nguyễn Thị Xuân Mai|26.12.2006||Con bà Nguyễn Thị Lan (vợ 1)
+......Nguyễn Thị Hoài Thương|13.10.2009||Con bà Nguyễn Thị Lan (vợ 1)
+......Nguyễn Thị Bảo Anh|10.9.2012||Con bà Nguyễn Thị Lan (vợ 1)
+......Nguyễn Thị Mỹ Kim|2020||Con bà Nguyễn Thị Lan (vợ 1)
+......Nguyễn Phong Huy|||Con vợ thứ 2
+......Nguyễn Thị Ngọc Châu|||Con vợ thứ 2
+.....Nguyễn Danh Nghĩa|16.12.1986|||Trần Thị Nhàn~xóm Rú Bạc, Sơn Thành, Yên Thành, Nghệ An~ông Trần Văn Năm
+......Nguyễn Danh Ka Vin|17.4.2013
+......Nguyễn Lưu Cát
+......Nguyễn Da Na
+......Nguyễn Da Min
+.....Nguyễn Thị Tình|13.3.1990|||Tạ Xuân Trường~xóm Hồng Thái, Kiến Xương, Thái Bình~ông Tạ Xuân Truyền;Nguyễn Xuân Hồ~xã Mã Thành, Yên Thành, Nghệ An~ông Nguyễn Xuân Hà
+....Nguyễn Thị Thành|9.1963|||Dương Ngọc Năm~xóm Quỳnh Khôi, Khánh Thành, Yên Thành, Nghệ An~ông Dương Ngọc Thụ
+....Nguyễn Danh Công|1966|||Võ Thị Huê~làng Năm Thôn, Công Thành, Yên Thành, Nghệ An~ông Võ Ân
+.....Nguyễn Thị Hiền|1989|||Nguyễn Xuân Hiệp~xóm Đồng Hồ, Công Thành, Yên Thành, Nghệ An~ông Nguyễn Xuân Bơ
+.....Nguyễn Danh Lương|1991|||Phạm Thị Thương~xóm Cồn Chuối, Công Thành, Yên Thành, Nghệ An~ông Phạm Hùng
+......Nguyễn Thị Vân Nhi|1.1.2016
+......Nguyễn Thị Vinh|20.10.2019
+......Nguyễn Danh An|19.12.2024
+......Nguyễn Thị Bé|7.1.2026
+.....Nguyễn Danh Sáng|2004||Chưa lập gia đình
+....Nguyễn Danh Thắng|1968|||Trần Thị Nhung~xóm Bùi Bùi, Công Thành, Yên Thành, Nghệ An~ông Trần Khắc Đậu~1971
+.....Nguyễn Danh Ngọc|13.2.1992|||Trần Thị Oanh~xóm Yên Vinh, Bảo Thành, Yên Thành, Nghệ An~ông Trần Văn Thuyết~30.8.1995
+......Nguyễn Thị Thùy Chi|3.8.2014
+......Nguyễn Danh Bảo|1.1.2017
+......Nguyễn Danh Đăng|25.3.2023
+.....Nguyễn Danh Hoàng|2.4.1994|2.4.1994|Đã mất
+.....Nguyễn Thị Tuyết|22.6.1996|||Trần Văn Hà~xóm Thịnh Đức, Bảo Thành, Yên Thành, Nghệ An~ông Trần Văn Thịnh
+.....Nguyễn Thị Trang|3.12.2006|||Trần Duy Hậu~xã Tiến Thành, Yên Thành, Nghệ An~ông Trần Duy Sử
+....Nguyễn Danh Lợi|20.3.1972|||Phan Thị Linh~xóm 4, Bảo Thành, Yên Thành, Nghệ An~ông Phan Văn Tạo~1976
+.....Nguyễn Danh Dụng|2000||Chưa lập gia đình
+.....Nguyễn Danh Bách|2004||Chưa lập gia đình
+.....Nguyễn Thị Kim Ngân|2017||Chưa lập gia đình
+...Nguyễn Danh Tập||14.8||Trần Thị Cần~xóm Đồng Chùa, Khánh Thành, Yên Thành, Nghệ An~ông Trần Văn Khuyên~~3.9
+....Nguyễn Danh Lệ|1950|26.6.1972|Liệt sỹ, chưa lập gia đình
+....Nguyễn Danh Nghi|1954|2.2026||Nguyễn Thị Chiến~làng Yên Vinh, Bảo Thành, Yên Thành, Nghệ An~ông Nguyễn Sỹ Tuyển~1957
+.....Nguyễn Danh Thức|5.5.1978|||Nguyễn Thị Hoàng Anh~Hải Phòng~ông Nguyễn Bính
+......Nguyễn Thị Phương|2003
+......Nguyễn Danh Tùng
+.....Nguyễn Thị Thủy|8.1982|||Phan Văn Trường~xã Hậu Thành, Yên Thành, Nghệ An~ông Phan Cường
+.....Nguyễn An Thương|1984|||Nguyễn Thị Kim Dung~Phường Bến Thủy, Thành phố Vinh, Nghệ An~ông Nguyễn Văn Thắng
+......Nguyễn Danh Nhân|2015
+......Nguyễn An Nhiên|2018
+.....Nguyễn Thị Thảo|1994|||Đỗ Văn Huy~Thành phố Hải Phòng
+....Nguyễn Danh Bơ|1957|3.9||Phan Thị Nga~xã Bắc Thành, Yên Thành, Nghệ An~ông Phan Huy Huyền~1959
+.....Nguyễn Thành Kiên|1983||Chưa lập gia đình
+.....Nguyễn Đắc Cường|1986|||Nguyễn Thị Thanh Huyền~huyện Thạch Thất, Hà Tây, Thành phố Hà Nội~ông Nguyễn Khắc Bằng
+......Nguyễn Danh Quân
+......Nguyễn Danh Minh Huy
+....Nguyễn Thị Bốn|1962|||Trịnh Xuân Năm~xã Thanh Tường, Thanh Chương, Nghệ An
+....Nguyễn Thị Năm|1965|||Hồ Xuân Trung~xóm Yên Vinh, Bảo Thành, Yên Thành, Nghệ An~ông Hồ Xuân Thảo
+...Nguyễn Thị Luyện||||Nguyễn Đình Tỉu~xóm Trạm, Bảo Thành, Yên Thành, Nghệ An
+...Nguyễn Danh Năm||27.7|Mất chưa có gia đình
+...Nguyễn Thị Sáu||19.10|Mất chưa có gia đình
+..Nguyễn Thị Hai|||Không lấy chồng
+..Nguyễn Thị Thìn||Không rõ||Bùi Văn Nhiệm~xóm Hậu Sơn, Viên Thành, Yên Thành, Nghệ An
+.Nguyễn Danh Giản||6.6|Có 2 người vợ|(Vợ 1, không rõ tên)~xóm Vân Nam, Khánh Thành, Yên Thành, Nghệ An;(Vợ 2, không rõ tên)~làng Tràng Sơn, Sơn Thành, Yên Thành, Nghệ An
+..Nguyễn Thị Lan||||Nguyễn Văn Cúc~xóm Đồng Mỹ, Bảo Thành, Yên Thành, Nghệ An`;
+
+const P=[],stack=[];
+for(const line of DATA.split('\n')){
+  const g=line.match(/^\.*/)[0].length;
+  const [name,b,d,note,sp]=line.slice(g).split('|');
+  const p={id:P.length,g,name,b,d,note,kids:[],up:stack[g-1],
+    sp:sp?sp.split(';').map(s=>{const [n,que,cha,b,d]=s.split('~');return{n,que,cha,b,d}}):[]};
+  p.role=name.includes(' Thị ')?'Chồng':'Vợ';
+  if(p.up)p.up.kids.push(p);
+  stack[g]=p;P.push(p);
+}
+const $=id=>document.getElementById(id);
+const gen=g=>g?'Đời '+g:'Đời gốc';
+const tree=$('tree'),dlg=$('dlg');
+
+function node(p){
+  const li=document.createElement('li');p.li=li;
+  li.innerHTML=`<div class="row"><button class="card g${p.g}"><b>${p.name}</b>${p.sp.map(s=>`<i>${p.role}: ${s.n}</i>`).join('')}</button>${p.kids.length?'<button class="tog"></button>':''}</div>`;
+  li.querySelector('.card').onclick=()=>show(p);
+  if(p.kids.length){
+    const ul=document.createElement('ul');p.kids.forEach(k=>ul.append(node(k)));li.append(ul);
+    li.querySelector('.tog').onclick=e=>{fold(p,!li.classList.contains('shut'));e.target.scrollIntoView({block:'nearest',inline:'center'})};
+  }
+  return li;
+}
+function fold(p,shut){
+  if(!p.kids.length)return;
+  p.li.classList.toggle('shut',shut);
+  const t=p.li.querySelector('.tog');
+  t.textContent=shut?'+'+p.kids.length:'−';
+  t.setAttribute('aria-label',(shut?'Hiện':'Ẩn')+' nhánh của '+p.name);
+  t.setAttribute('aria-expanded',!shut);
+}
+function show(p){
+  const line=(l,v)=>v?`<p>${l}: ${v}</p>`:'';
+  $('info').innerHTML=`<h2>${p.name}</h2><p>${gen(p.g)}${p.up?`, con thứ ${p.up.kids.indexOf(p)+1} trong ${p.up.kids.length} người con`:''}</p>`
+   +line('Ngày sinh',p.b)+line('Ngày mất',p.d)+line('Ghi chú',p.note)
+   +(p.up?`<h3>Cha mẹ</h3><p>${p.up.name}${p.up.sp.length===1?' và '+p.up.sp[0].n:''}</p>`:'')
+   +p.sp.map((s,i)=>`<h3>${p.role}${p.sp.length>1?' '+(i+1):''}: ${s.n}</h3>`+line('Quê quán',s.que)+line('Con',s.cha)+line('Ngày sinh',s.b)+line('Ngày mất',s.d)).join('')
+   +(p.kids.length?`<h3>Con (${p.kids.length})</h3>`+p.kids.map((k,i)=>`<p>${i+1}. ${k.name}</p>`).join(''):'');
+  dlg.showModal();dlg.scrollTop=0;
+}
+
+tree.append(node(P[0]));
+const level=n=>P.forEach(p=>fold(p,p.g>=n));
+const lv=$('lv');
+for(let g=1;g<=6;g++)lv.add(new Option('Hiện đến đời '+g,g));
+lv.value=3;level(3);
+lv.onchange=()=>level(+lv.value);
+$('all').onclick=()=>{lv.value=6;level(6)};
+
+let mode='doc',zoom=1;
+function setMode(m){mode=m;tree.className=m;$('mode').textContent=m==='doc'?'Xem dạng sơ đồ':'Xem dạng dọc';center()}
+function center(){const c=P[0].li.querySelector('.card');if(mode==='sodo')c.scrollIntoView({block:'nearest',inline:'center'})}
+$('mode').onclick=()=>setMode(mode==='doc'?'sodo':'doc');
+const setZoom=d=>{zoom=Math.min(1.6,Math.max(.4,zoom+d));tree.style.zoom=zoom};
+$('plus').onclick=()=>setZoom(.15);
+$('minus').onclick=()=>setZoom(-.15);
+setMode('doc');
+
+const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[đĐ]/g,'d').toLowerCase();
+$('q').oninput=e=>{
+  const k=plain(e.target.value.trim()),box=$('found');box.innerHTML='';
+  if(k.length<2)return;
+  const list=P.filter(p=>[p.name,...p.sp.map(s=>s.n)].some(n=>plain(n).includes(k)));
+  if(!list.length)box.textContent='Không tìm thấy. Thử gõ một phần họ tên.';
+  list.forEach(p=>{
+    const btn=document.createElement('button');
+    btn.textContent=`${p.name} (${gen(p.g)}${p.up?', con '+p.up.name:''})`;
+    btn.onclick=()=>{
+      for(let a=p.up;a;a=a.up)fold(a,false);
+      document.querySelectorAll('.hit').forEach(x=>x.classList.remove('hit'));
+      p.li.classList.add('hit');box.innerHTML='';
+      p.li.querySelector('.card').scrollIntoView({block:'center',inline:'center'});
+    };
+    box.append(btn);
+  });
+};
+$('legend').innerHTML=[0,1,2,3,4,5,6].map(g=>`<span class="g${g}">${gen(g)}</span>`).join('')+'<span class="in">Dâu, rể</span>';
+</script>
+</body>
+</html>
